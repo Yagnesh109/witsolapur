@@ -592,6 +592,89 @@ if ($method === 'GET' && preg_match('#/api/visitor-count$#', $path)) {
     }
 }
 
-// 10. Route Not Found
+// 10. Public: Verify Department Secret Code (POST /api/alumni/verify-dept-code)
+if ($method === 'POST' && preg_match('#/api/alumni/verify-dept-code$#', $path)) {
+    $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+    $secret_code = isset($input['secret_code']) ? trim(strtoupper($input['secret_code'])) : '';
+
+    $DEPT_SECRET_CODES = [
+        'CSE' => [
+            'name' => 'Computer Science and Engineering',
+            'aliases' => ['Computer Science and Engineering']
+        ],
+        'CIVIL' => [
+            'name' => 'Civil Engineering',
+            'aliases' => ['Civil Engineering']
+        ],
+        'MECH' => [
+            'name' => 'Mechanical Engineering',
+            'aliases' => ['Mechanical Engineering', 'Mechanical and Automation Engineering']
+        ],
+        'ENTC' => [
+            'name' => 'Electronics and Telecommunication',
+            'aliases' => ['Electronics and Telecommunication', 'Electronics and Telecommunication Engineering']
+        ],
+        'ECM' => [
+            'name' => 'Electronics & Computer',
+            'aliases' => ['Electronics & Computer', 'Electronics & Computer ', 'Electronics and Computer Engineering']
+        ],
+        'ECS' => [
+            'name' => 'Electronics & Computer',
+            'aliases' => ['Electronics & Computer', 'Electronics & Computer ', 'Electronics and Computer Engineering']
+        ],
+        'IT' => [
+            'name' => 'Information Technology',
+            'aliases' => ['Information Technology']
+        ],
+        'AIML' => [
+            'name' => 'Artificial Intelligence and Machine Learning',
+            'aliases' => ['Artificial Intelligence and Machine Learning']
+        ],
+        'ELEC' => [
+            'name' => 'Electronics Engineering',
+            'aliases' => ['Electronics Engineering']
+        ],
+        'ENV' => [
+            'name' => 'Environmental Engineering',
+            'aliases' => ['Environmental Engineering']
+        ],
+        'IND' => [
+            'name' => 'Industrial Electronics Engineering',
+            'aliases' => ['Industrial Electronics Engineering', 'Industrial Electronics Engineering ']
+        ],
+        'PROD' => [
+            'name' => 'Production Engineering',
+            'aliases' => ['Production Engineering']
+        ],
+        'CT' => [
+            'name' => 'Computer Technology',
+            'aliases' => ['Computer Technology ', 'Computer Technology']
+        ],
+        'CONST' => [
+            'name' => 'Construction Technology',
+            'aliases' => ['Construction Technology']
+        ]
+    ];
+
+    if (isset($DEPT_SECRET_CODES[$secret_code])) {
+        $dept = $DEPT_SECRET_CODES[$secret_code];
+        json_response([
+            'success' => true,
+            'message' => 'Secret code verified successfully!',
+            'code' => $secret_code,
+            'department' => [
+                'name' => $dept['name'],
+                'aliases' => $dept['aliases']
+            ]
+        ]);
+    } else {
+        json_response([
+            'success' => false,
+            'message' => 'Invalid secret code. Please check and try again.'
+        ], 401);
+    }
+}
+
+// 11. Route Not Found
 json_response(['success' => false, 'message' => 'API route not found: ' . $path], 404);
 
