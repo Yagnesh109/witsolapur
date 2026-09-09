@@ -65,10 +65,26 @@ body.about-page {
 
 .about-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
   font-size: 0.95rem;
 }
+
+.about-table th:nth-child(1),
+.about-table td:nth-child(1) { width: 8%; }
+.about-table th:nth-child(2),
+.about-table td:nth-child(2) { width: 15%; }
+.about-table th:nth-child(3),
+.about-table td:nth-child(3) { width: 15%; }
+.about-table th:nth-child(4),
+.about-table td:nth-child(4) { width: 8%; }
+.about-table th:nth-child(5),
+.about-table td:nth-child(5) { width: 18%; }
+.about-table th:nth-child(6),
+.about-table td:nth-child(6) { width: 24%; overflow-wrap: anywhere; }
+.about-table th:nth-child(7),
+.about-table td:nth-child(7) { width: 12%; }
 
 .about-table th {
   background-color: var(--secondary-deep);
