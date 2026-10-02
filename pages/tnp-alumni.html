@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T&P Alumni Directory | WIT Solapur</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/about-pages.css">
+  <style>
+    /* ── Page Layout ────────────────────────────────────────── */
+    .tnp-container {
+      max-width: 1200px;
+      margin: 48px auto;
+      padding: 0 24px;
+    }
+
+    /* ── Page Header ─────────────────────────────────────────── */
+    .tnp-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .tnp-page-header-title h1 {
+      font-size: 2rem;
+      color: var(--secondary-deep);
+      font-weight: 800;
+      margin: 0 0 6px 0;
+    }
+    .tnp-page-header-title p {
+      color: var(--text-secondary);
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    /* ── Stats Grid ──────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.02);
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--secondary-deep);
+      line-height: 1;
+    }
+
+    /* ── Search & Filter Toolbar ─────────────────────────────── */
+    .tnp-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .tnp-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+    .tnp-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .tnp-search {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: var(--white);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      box-sizing: border-box;
+    }
+    .tnp-search:focus {
+      outline: none;
+      border-color: var(--secondary-royal);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .tnp-filter {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: var(--white);
+      cursor: pointer;
+      min-width: 170px;
+      transition: border-color 0.2s ease;
+    }
+    .tnp-filter:focus {
+      outline: none;
+      border-color: var(--secondary-royal);
+    }
+
+    /* ── Table Overrides ─────────────────────────────────────── */
+    .about-table th {
+      background-color: #E0F2FE !important;
+      color: var(--secondary-deep) !important;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .table-thumb-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-alt);
+      border: 1px solid var(--border-color);
+    }
+    .table-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .table-thumb:hover { transform: scale(1.1); }
+
+    /* ── Status badge ────────────────────────────────────────── */
+    .badge-dept {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--secondary-royal);
+      display: inline-block;
+    }
+
+    /* ── Empty state ─────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state p { font-size: 1.05rem; font-weight: 600; }
+
+    /* ── Image Zoom Overlay ──────────────────────────────────── */
+    .img-zoom-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 3000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .img-zoom-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .img-zoom-content {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .img-zoom-content img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+
+    /* ── Skeleton Loaders ────────────────────────────────────── */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+    .skeleton-block {
+      background: linear-gradient(90deg, var(--bg-alt) 25%, var(--border-color) 50%, var(--bg-alt) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+    .skeleton-row-thumb { width: 48px; height: 48px; border-radius: 8px; }
+    .skeleton-row-text  { height: 16px; border-radius: 4px; margin-bottom: 6px; }
+
+    /* ── Pagination ──────────────────────────────────────────── */
+    .pagination-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--white);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .page-btn:hover { border-color: var(--secondary-royal); color: var(--secondary-royal); }
+    .page-btn.active {
+      background: var(--gradient-primary);
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-ellipsis { padding: 8px 4px; color: var(--text-muted); font-weight: 600; }
+
+    /* ── Back-to-top ──────────────────────────────────────────── */
+    .section-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .tnp-page-header { flex-direction: column; align-items: flex-start; }
+      .tnp-toolbar { flex-direction: column; }
+      .tnp-filter { width: 100%; }
+    }
+  </style>
+</head>
+<body class="about-page">
+
+  <!-- ─── Navigation ──────────────────────────────────────────── -->
+  <header class="site-header site-header--dept" id="siteHeader">
+    <nav class="navbar" aria-label="Main navigation">
+      <a class="brand" href="../index.html" aria-label="WIT home">
+        <img src="../assets/images/brand/logo.png" alt="Walchand Institute of Technology logo">
+      </a>
+      <button class="menu-toggle dept-sidebar-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-list dept-nav-links" id="navList">
+        <li><a class="nav-link" href="../index.html">Home</a></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="about">About</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="academics">Academics</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="admissions">Admissions</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="research">Research</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="campus">Campus Life</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="examination">Examination</button></li>
+        <li><button class="nav-link menu-trigger" type="button" data-menu="contact">Contact</button></li>
+      </ul>
+    </nav>
+    <div class="mega-menu" id="megaMenu" aria-hidden="true"></div>
+  </header>
+
+  <!-- ─── Hero Banner ─────────────────────────────────────────── -->
+  <section class="page-hero about-hero">
+    <div class="page-hero-content">
+      <h1>T&amp;P Alumni Directory</h1>
+      <p class="subtitle">Browse verified alumni from the Training &amp; Placement Cell — industry leaders, innovators, and WITians making an impact worldwide.</p>
+    </div>
+  </section>
+
+  <!-- ─── Main Content ─────────────────────────────────────────── -->
+  <main class="tnp-container">
+
+    <!-- Stats -->
+    <section class="stats-grid" aria-label="Alumni statistics">
+      <div class="stat-card" style="border-left: 4px solid var(--accent-success);">
+        <span class="stat-label">Approved Alumni</span>
+        <span class="stat-value" id="statApproved" style="color: var(--accent-success);">–</span>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid var(--secondary-royal);">
+        <span class="stat-label">Departments Represented</span>
+        <span class="stat-value" id="statDepts" style="color: var(--secondary-royal);">–</span>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid var(--accent-gold);">
+        <span class="stat-label">Graduation Years</span>
+        <span class="stat-value" id="statYears" style="color: var(--accent-gold);">–</span>
+      </div>
+    </section>
+
+    <!-- Toolbar: Search + Department Filter + Batch Filter -->
+    <div class="tnp-toolbar" role="search" aria-label="Filter alumni directory">
+      <div class="tnp-search-wrap">
+        <svg class="tnp-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="search" id="tnpSearch" class="tnp-search" placeholder="Search by name, company, designation…" autocomplete="off">
+      </div>
+      <select id="filterDept" class="tnp-filter" aria-label="Filter by department">
+        <option value="All">All Departments</option>
+      </select>
+      <select id="filterYear" class="tnp-filter" aria-label="Filter by graduation year">
+        <option value="All">All Batches</option>
+      </select>
+    </div>
+
+    <!-- Alumni Table Section -->
+    <section class="dashboard-section" style="margin-bottom: 48px;">
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="font-size:1.5rem; color:var(--secondary-deep); font-weight:800; margin:0 0 4px;">🎓 Approved Alumni</h2>
+          <p class="section-note" id="resultCount">Loading alumni profiles…</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="about-table" aria-label="Approved Alumni Table">
+          <thead>
+            <tr>
+              <th style="width:60px;">Photo</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th style="width:80px;">Batch</th>
+              <th>Current Role &amp; Organization</th>
+              <th>Contact</th>
+            </tr>
+          </thead>
+          <tbody id="tnpTableBody">
+            <!-- Skeleton rows shown on initial load -->
+            <tr class="skeleton-row">
+              <td><div class="skeleton-block skeleton-row-thumb"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:110px;"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:150px;"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:55px;"></div></td>
+              <td>
+                <div class="skeleton-block skeleton-row-text" style="width:130px;"></div>
+                <div class="skeleton-block skeleton-row-text" style="width:90px; margin-bottom:0;"></div>
+              </td>
+              <td>
+                <div class="skeleton-block skeleton-row-text" style="width:160px;"></div>
+                <div class="skeleton-block skeleton-row-text" style="width:110px; margin-bottom:0;"></div>
+              </td>
+            </tr>
+            <tr class="skeleton-row">
+              <td><div class="skeleton-block skeleton-row-thumb"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:100px;"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:140px;"></div></td>
+              <td><div class="skeleton-block skeleton-row-text" style="width:50px;"></div></td>
+              <td>
+                <div class="skeleton-block skeleton-row-text" style="width:120px;"></div>
+                <div class="skeleton-block skeleton-row-text" style="width:80px; margin-bottom:0;"></div>
+              </td>
+              <td>
+                <div class="skeleton-block skeleton-row-text" style="width:150px;"></div>
+                <div class="skeleton-block skeleton-row-text" style="width:100px; margin-bottom:0;"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <nav class="pagination-bar" id="paginationBar" aria-label="Alumni table pages"></nav>
+    </section>
+  </main>
+
+  <!-- ─── Image Zoom Overlay ───────────────────────────────────── -->
+  <div class="img-zoom-overlay" id="zoomOverlay" role="dialog" aria-modal="true" aria-label="Zoomed photo">
+    <div class="img-zoom-content">
+      <img src="" id="zoomedImage" alt="Zoomed profile photo">
+    </div>
+  </div>
+
+  <!-- ─── Footer ──────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-brand" href="../index.html">
+          <img src="../assets/images/brand/logo.png" alt="WIT logo">
+          <div class="foot" style="display:flex; flex-direction:column;">
+            <h3>S.A.P.D. Jain Pathshala's</h3>
+            <h3>Walchand Institute of Technology</h3>
+            <h3>An Autonomous Institute</h3>
+          </div>
+        </a>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>Walchand Hirachand Marg, Ashok Chowk, Solapur, Maharashtra</p>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=info@witsolapur.org" target="_blank" rel="noopener">principal@witsolapur.org</a>
+        <p>+91 217 265 2700</p>
+      </div>
+      <div>
+        <h3>Social Media</h3>
+        <div class="social-links">
+          <a href="https://www.facebook.com/witsolapur" aria-label="Facebook">f</a>
+          <a href="https://www.linkedin.com/school/walchand-institute-of-technology-solapur/" aria-label="LinkedIn">in</a>
+          <a href="https://x.com/SolapurWit" aria-label="Twitter">t</a>
+          <a href="https://www.instagram.com/wit_solapur_official/" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span id="year"></span> Walchand Institute of Technology, Solapur.</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const API_BASE_URL = 'https://witsolapur.org/backend';
+
+    // ── DOM refs ─────────────────────────────────────────────────
+    const tnpTableBody   = document.getElementById('tnpTableBody');
+    const tnpSearch      = document.getElementById('tnpSearch');
+    const filterDept     = document.getElementById('filterDept');
+    const filterYear     = document.getElementById('filterYear');
+    const paginationBar  = document.getElementById('paginationBar');
+    const zoomOverlay    = document.getElementById('zoomOverlay');
+    const zoomedImage    = document.getElementById('zoomedImage');
+    const resultCount    = document.getElementById('resultCount');
+    const statApproved   = document.getElementById('statApproved');
+    const statDepts      = document.getElementById('statDepts');
+    const statYears      = document.getElementById('statYears');
+
+    let allAlumni  = [];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 20;
+
+    // ── Escape HTML ──────────────────────────────────────────────
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>'"]/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c])
+      );
+    }
+
+    // ── Skeleton Loader ──────────────────────────────────────────
+    function renderSkeletons() {
+      const row = (w1, w2) => `
+        <tr class="skeleton-row">
+          <td><div class="skeleton-block skeleton-row-thumb"></div></td>
+          <td><div class="skeleton-block skeleton-row-text" style="width:${w1}px;"></div></td>
+          <td><div class="skeleton-block skeleton-row-text" style="width:145px;"></div></td>
+          <td><div class="skeleton-block skeleton-row-text" style="width:52px;"></div></td>
+          <td>
+            <div class="skeleton-block skeleton-row-text" style="width:${w2}px;"></div>
+            <div class="skeleton-block skeleton-row-text" style="width:80px; margin-bottom:0;"></div>
+          </td>
+          <td>
+            <div class="skeleton-block skeleton-row-text" style="width:155px;"></div>
+            <div class="skeleton-block skeleton-row-text" style="width:105px; margin-bottom:0;"></div>
+          </td>
+        </tr>`;
+      tnpTableBody.innerHTML = [row(110,130), row(100,115), row(120,125)].join('');
+      paginationBar.innerHTML = '';
+    }
+
+    // ── Fetch Approved Alumni ────────────────────────────────────
+    async function loadAlumni() {
+      renderSkeletons();
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/alumni/approved?_=${Date.now()}`);
+        if (!res.ok) throw new Error('API error');
+        allAlumni = await res.json();
+      } catch (e) {
+        allAlumni = [];
+        tnpTableBody.innerHTML = `
+          <tr><td colspan="6" class="empty-state">
+            <p>⚠️ Could not connect to the backend server.</p>
+            <p style="font-size:0.9rem; margin-top:8px; font-weight:400;">Please ensure the server is running at ${escapeHTML(API_BASE_URL)}.</p>
+          </td></tr>`;
+        resultCount.textContent = 'Unable to load alumni.';
+        return;
+      }
+      populateFilters();
+      updateStats();
+      renderTable();
+    }
+
+    // ── Populate filter dropdowns ────────────────────────────────
+    function populateFilters() {
+      const depts = [...new Set(allAlumni.map(a => a.department))].filter(Boolean).sort();
+      const years = [...new Set(allAlumni.map(a => a.graduation_year))].filter(Boolean)
+                      .sort((a, b) => parseInt(a) - parseInt(b));
+
+      const prevDept = filterDept.value;
+      const prevYear = filterYear.value;
+
+      filterDept.innerHTML = '<option value="All">All Departments</option>';
+      years.forEach(y => filterYear.innerHTML += `<option value="${escapeHTML(y)}">${escapeHTML(y)}</option>`);
+      filterYear.innerHTML = '<option value="All">All Batches</option>';
+      depts.forEach(d => filterDept.innerHTML += `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`);
+      years.forEach(y => filterYear.innerHTML += `<option value="${escapeHTML(y)}">${escapeHTML(y)}</option>`);
+
+      if (depts.includes(prevDept)) filterDept.value = prevDept;
+      if (years.includes(prevYear)) filterYear.value = prevYear;
+    }
+
+    // ── Update stat cards ────────────────────────────────────────
+    function updateStats() {
+      statApproved.textContent = allAlumni.length;
+      statDepts.textContent    = new Set(allAlumni.map(a => a.department).filter(Boolean)).size;
+      statYears.textContent    = new Set(allAlumni.map(a => a.graduation_year).filter(Boolean)).size;
+    }
+
+    // ── Filter + Search logic ─────────────────────────────────────
+    function getFiltered() {
+      const q    = tnpSearch.value.trim().toLowerCase();
+      const dept = filterDept.value;
+      const year = filterYear.value;
+
+      return allAlumni.filter(a => {
+        const matchDept = dept === 'All' || a.department === dept;
+        const matchYear = year === 'All' || a.graduation_year === year;
+        const matchQ = !q || [a.name, a.designation, a.company, a.department, a.graduation_year]
+          .filter(Boolean).join(' ').toLowerCase().includes(q);
+        return matchDept && matchYear && matchQ;
+      });
+    }
+
+    // ── Render table rows ────────────────────────────────────────
+    function renderTable() {
+      const filtered   = getFiltered();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start    = (currentPage - 1) * ITEMS_PER_PAGE;
+      const paginated = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+      tnpTableBody.innerHTML = '';
+
+      if (paginated.length === 0) {
+        tnpTableBody.innerHTML = `
+          <tr><td colspan="6" class="empty-state">
+            <p>No alumni profiles match your search or filter.</p>
+          </td></tr>`;
+        paginationBar.innerHTML = '';
+        resultCount.textContent = 'No results found.';
+        return;
+      }
+
+      resultCount.textContent = `Showing ${start + 1}–${Math.min(start + ITEMS_PER_PAGE, filtered.length)} of ${filtered.length} alumni`;
+
+      paginated.forEach(alumni => {
+        const tr = document.createElement('tr');
+
+        // Photo
+        const tdPhoto = document.createElement('td');
+        tdPhoto.innerHTML = `
+          <div class="table-thumb-wrapper">
+            <img src="${escapeHTML(alumni.image_url)}" alt="${escapeHTML(alumni.name)}"
+              class="table-thumb"
+              onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&fit=crop&q=80'">
+          </div>`;
+        tdPhoto.querySelector('.table-thumb').addEventListener('click', () => {
+          zoomedImage.src = alumni.image_url;
+          zoomOverlay.classList.add('active');
+        });
+
+        // Name
+        const tdName = document.createElement('td');
+        tdName.innerHTML = `<strong>${escapeHTML(alumni.name)}</strong>`;
+
+        // Department
+        const tdDept = document.createElement('td');
+        tdDept.innerHTML = `<span class="badge-dept">${escapeHTML(alumni.department)}</span>`;
+
+        // Batch year
+        const tdYear = document.createElement('td');
+        tdYear.textContent = alumni.graduation_year;
+
+        // Role & Company
+        const tdRole = document.createElement('td');
+        tdRole.innerHTML = `
+          <div>${escapeHTML(alumni.designation)}</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">at ${escapeHTML(alumni.company || 'N/A')}</div>`;
+
+        // Contact
+        const tdContact = document.createElement('td');
+        tdContact.innerHTML = `
+          <div><a href="mailto:${escapeHTML(alumni.email)}"
+            style="color:var(--secondary-royal); text-decoration:underline;">${escapeHTML(alumni.email)}</a></div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
+            📞 ${escapeHTML(alumni.mobile_number || 'N/A')}
+          </div>`;
+
+        tr.append(tdPhoto, tdName, tdDept, tdYear, tdRole, tdContact);
+        tnpTableBody.appendChild(tr);
+      });
+
+      renderPagination(totalPages);
+    }
+
+    // ── Pagination ────────────────────────────────────────────────
+    function renderPagination(totalPages) {
+      paginationBar.innerHTML = '';
+      if (totalPages <= 1) return;
+
+      const filtered = getFiltered();
+
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.innerHTML = '&#8249; Prev';
+      prevBtn.disabled  = currentPage === 1;
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) { currentPage--; renderTable(); scrollToTable(); }
+      });
+      paginationBar.appendChild(prevBtn);
+
+      let pages;
+      if (totalPages <= 6) {
+        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+      } else if (currentPage <= 3) {
+        pages = [1, 2, 3, 4, 5, 'ellipsis', totalPages];
+      } else if (currentPage >= totalPages - 2) {
+        pages = [1, 'ellipsis', totalPages-4, totalPages-3, totalPages-2, totalPages-1, totalPages];
+      } else {
+        pages = [1, 'ellipsis', currentPage-2, currentPage-1, currentPage, currentPage+1, currentPage+2, 'ellipsis', totalPages];
+      }
+
+      pages.forEach(p => {
+        if (p === 'ellipsis') {
+          const sp = document.createElement('span');
+          sp.className = 'page-ellipsis';
+          sp.textContent = '…';
+          paginationBar.appendChild(sp);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.className = `page-btn${p === currentPage ? ' active' : ''}`;
+        btn.textContent = p;
+        btn.addEventListener('click', () => { currentPage = p; renderTable(); scrollToTable(); });
+        paginationBar.appendChild(btn);
+      });
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.innerHTML = 'Next &#8250;';
+      nextBtn.disabled  = currentPage === totalPages;
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) { currentPage++; renderTable(); scrollToTable(); }
+      });
+      paginationBar.appendChild(nextBtn);
+    }
+
+    function scrollToTable() {
+      tnpTableBody.closest('.dashboard-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Filter / Search event listeners ─────────────────────────
+    [tnpSearch, filterDept, filterYear].forEach(el =>
+      el.addEventListener('input', () => { currentPage = 1; renderTable(); })
+    );
+
+    // ── Image Zoom ───────────────────────────────────────────────
+    zoomOverlay.addEventListener('click', () => zoomOverlay.classList.remove('active'));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') zoomOverlay.classList.remove('active');
+    });
+
+    // ── Init ─────────────────────────────────────────────────────
+    loadAlumni();
+  </script>
+</body>
+</html>

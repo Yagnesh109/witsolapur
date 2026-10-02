@@ -56,6 +56,8 @@ if (navList) {
       const alumniLi = document.createElement("li");
       alumniLi.innerHTML = `<a class="nav-link" href="${rootPrefix}pages/alumni.html">Alumni</a>`;
       placementLi.after(alumniLi);
+
+      
     }
   }
 

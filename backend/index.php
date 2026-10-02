@@ -18,8 +18,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Configuration
 define('UPLOAD_DIR', __DIR__ . '/alumni_images');
 define('DB_FILE', __DIR__ . '/alumni_db.json');
+define('OTP_STORE_FILE', __DIR__ . '/otp_store.json');
 define('ADMIN_PASSCODE', getenv('ADMIN_PASSCODE') ?: 'admin123');
 define('ALLOWED_EXTENSIONS', ['png', 'jpg', 'jpeg', 'gif', 'webp']);
+define('OTP_EXPIRY_SECONDS', 600); // 10 minutes
+
 
 // Ensure upload directory exists
 if (!is_dir(UPLOAD_DIR)) {
@@ -78,6 +81,24 @@ function db_get_all() {
     flock($db_handle, LOCK_UN);
     fclose($db_handle);
     return json_decode($content, true) ?: [];
+}
+
+// Helper: Deduplicate alumni records by email (case-insensitive, trimmed)
+function deduplicate_records_by_email($records) {
+    $seen = [];
+    $unique = [];
+    foreach ($records as $r) {
+        $email = isset($r['email']) ? strtolower(trim($r['email'])) : '';
+        if ($email === '') {
+            $unique[] = $r;
+            continue;
+        }
+        if (!isset($seen[$email])) {
+            $seen[$email] = true;
+            $unique[] = $r;
+        }
+    }
+    return $unique;
 }
 
 // --- Route Dispatcher ---
@@ -175,6 +196,21 @@ if ($method === 'POST' && preg_match('#/api/alumni/register$#', $path)) {
             $content = fread($db_handle, $size);
             $records = json_decode($content, true) ?: [];
         }
+
+        // Check for duplicate email (case-insensitive)
+        $email_lower = strtolower(trim($email));
+        foreach ($records as $existing) {
+            if (strtolower(trim(isset($existing['email']) ? $existing['email'] : '')) === $email_lower) {
+                flock($db_handle, LOCK_UN);
+                fclose($db_handle);
+                // Cleanup uploaded image since we won't save
+                if (file_exists($image_path)) {
+                    unlink($image_path);
+                }
+                json_response(['success' => false, 'message' => 'This email address is already registered. Each email can only be registered once.'], 409);
+            }
+        }
+
         $records[] = $alumni_data;
         ftruncate($db_handle, 0);
         rewind($db_handle);
@@ -211,6 +247,8 @@ if ($method === 'GET' && preg_match('#/api/alumni/approved$#', $path)) {
         $db = isset($b['created_at']) ? $b['created_at'] : '';
         return strcmp($db, $da);
     });
+    // Deduplicate by email — keep the most recent record (already sorted newest-first)
+    $approved = deduplicate_records_by_email($approved);
     json_response($approved);
 }
 
@@ -224,6 +262,8 @@ if ($method === 'GET' && preg_match('#/api/admin/alumni$#', $path)) {
         $db = isset($b['created_at']) ? $b['created_at'] : '';
         return strcmp($db, $da);
     });
+    // Deduplicate by email — keep the most recent record per email
+    $all_alumni = deduplicate_records_by_email($all_alumni);
     json_response($all_alumni);
 }
 
@@ -361,13 +401,17 @@ if ($method === 'GET' && preg_match('#/api/admin/alumni/export$#', $path)) {
             return strcmp($ya, $yb);
         }
         $da = strtolower(trim(isset($a['department']) ? $a['department'] : ''));
+
         $db = strtolower(trim(isset($b['department']) ? $b['department'] : ''));
         return strcmp($da, $db);
     });
+    // Deduplicate by email — keep first (earliest year-then-dept sorted) record per email
+    $approved = deduplicate_records_by_email($approved);
 
     $headers = ["Name", "Email", "Mobile Number", "Department", "Graduation Year", "Designation", "Company", "Registration Date"];
     $rows = [];
     foreach ($approved as $alumnus) {
+
         $rows[] = [
             isset($alumnus['name']) ? $alumnus['name'] : '',
             isset($alumnus['email']) ? $alumnus['email'] : '',
@@ -675,6 +719,282 @@ if ($method === 'POST' && preg_match('#/api/alumni/verify-dept-code$#', $path)) 
     }
 }
 
+// ── OTP Store Helpers ─────────────────────────────────────────────────────────
+
+function otp_store_read() {
+    if (!file_exists(OTP_STORE_FILE)) return [];
+    $content = @file_get_contents(OTP_STORE_FILE);
+    return $content ? (json_decode($content, true) ?: []) : [];
+}
+
+function otp_store_write($data) {
+    file_put_contents(OTP_STORE_FILE, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+function otp_email_key($email) {
+    return md5(strtolower(trim($email)));
+}
+
+// ── Route 12: POST /api/alumni/request-otp ───────────────────────────────────
+// Alumni enters their registered email → OTP is sent to that email
+if ($method === 'POST' && preg_match('#/api/alumni/request-otp$#', $path)) {
+    $input = json_decode(file_get_contents('php://input'), true) ?: [];
+    $email = isset($input['email']) ? strtolower(trim($input['email'])) : '';
+
+    if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        json_response(['success' => false, 'message' => 'Please provide a valid email address.'], 400);
+    }
+
+    // Check email exists in DB (approved alumni only)
+    $all = db_get_all();
+    $found = null;
+    foreach ($all as $r) {
+        if (strtolower(trim($r['email'] ?? '')) === $email && ($r['status'] ?? '') === 'Approved') {
+            $found = $r;
+            break;
+        }
+    }
+
+    if (!$found) {
+        json_response(['success' => false, 'message' => 'No approved alumni record found for this email address.'], 404);
+    }
+
+    // Generate 6-digit OTP
+    $otp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+    $expires_at = time() + OTP_EXPIRY_SECONDS;
+
+    // Store OTP (keyed by md5 of email for privacy)
+    $store = otp_store_read();
+    $key = otp_email_key($email);
+    $store[$key] = [
+        'email'      => $email,
+        'otp'        => password_hash($otp, PASSWORD_BCRYPT),
+        'token'      => null,
+        'expires_at' => $expires_at,
+        'verified'   => false,
+    ];
+    otp_store_write($store);
+
+    // Send email with OTP
+    $name = $found['name'] ?? 'Alumni';
+    $subject = 'Your WIT Alumni Profile Update OTP';
+    $body = "Dear {$name},\r\n\r\n"
+          . "You have requested to update your WIT Alumni profile.\r\n\r\n"
+          . "Your One-Time Password (OTP) is: {$otp}\r\n\r\n"
+          . "This OTP is valid for " . (OTP_EXPIRY_SECONDS / 60) . " minutes.\r\n\r\n"
+          . "If you did not request this, please ignore this email.\r\n\r\n"
+          . "Regards,\r\nWalchand Institute of Technology, Solapur";
+    $headers = "From: noreply@witsolapur.org\r\n"
+             . "Reply-To: noreply@witsolapur.org\r\n"
+             . "X-Mailer: PHP/" . phpversion();
+
+    $sent = mail($email, $subject, $body, $headers);
+
+    if ($sent) {
+        json_response(['success' => true, 'message' => "OTP sent to {$email}. Check your inbox."]);
+    } else {
+        // mail() failed (common on localhost) — send OTP in response for dev mode only
+        // In production, remove 'otp' from the response
+        json_response([
+            'success'  => true,
+            'message'  => "OTP could not be emailed (mail server unavailable). For testing, use the OTP below.",
+            'dev_otp'  => $otp
+        ]);
+    }
+}
+
+// ── Route 13: POST /api/alumni/verify-otp ────────────────────────────────────
+// Alumni submits email + OTP → gets back a short-lived token + their current data
+if ($method === 'POST' && preg_match('#/api/alumni/verify-otp$#', $path)) {
+    $input = json_decode(file_get_contents('php://input'), true) ?: [];
+    $email = strtolower(trim($input['email'] ?? ''));
+    $otp   = trim($input['otp'] ?? '');
+
+    if (empty($email) || empty($otp)) {
+        json_response(['success' => false, 'message' => 'Email and OTP are required.'], 400);
+    }
+
+    $store = otp_store_read();
+    $key   = otp_email_key($email);
+
+    if (!isset($store[$key])) {
+        json_response(['success' => false, 'message' => 'No OTP requested for this email. Please request a new one.'], 404);
+    }
+
+    $entry = $store[$key];
+
+    if (time() > $entry['expires_at']) {
+        unset($store[$key]);
+        otp_store_write($store);
+        json_response(['success' => false, 'message' => 'OTP has expired. Please request a new one.'], 410);
+    }
+
+    if (!password_verify($otp, $entry['otp'])) {
+        json_response(['success' => false, 'message' => 'Invalid OTP. Please try again.'], 401);
+    }
+
+    // OTP is valid — generate a secure session token (valid for same expiry window)
+    $token = bin2hex(random_bytes(24));
+    $store[$key]['token']    = password_hash($token, PASSWORD_BCRYPT);
+    $store[$key]['verified'] = true;
+    otp_store_write($store);
+
+    // Fetch current alumni data (exclude internal fields)
+    $all = db_get_all();
+    $alumnus = null;
+    foreach ($all as $r) {
+        if (strtolower(trim($r['email'] ?? '')) === $email) {
+            $alumnus = $r;
+            break;
+        }
+    }
+
+    json_response([
+        'success' => true,
+        'message' => 'OTP verified successfully.',
+        'token'   => $token,
+        'alumni'  => [
+            'name'            => $alumnus['name']            ?? '',
+            'email'           => $alumnus['email']           ?? '',
+            'mobile_number'   => $alumnus['mobile_number']   ?? '',
+            'department'      => $alumnus['department']      ?? '',
+            'graduation_year' => $alumnus['graduation_year'] ?? '',
+            'designation'     => $alumnus['designation']     ?? '',
+            'company'         => $alumnus['company']         ?? '',
+            'image_url'       => $alumnus['image_url']       ?? '',
+        ]
+    ]);
+}
+
+// ── Route 14: POST /api/alumni/update ────────────────────────────────────────
+// Alumni submits updated data + token → record is updated in DB
+if ($method === 'POST' && preg_match('#/api/alumni/update$#', $path)) {
+    // multipart/form-data
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $token = trim($_POST['token'] ?? '');
+
+    if (empty($email) || empty($token)) {
+        json_response(['success' => false, 'message' => 'Email and update token are required.'], 400);
+    }
+
+    // Validate token
+    $store = otp_store_read();
+    $key   = otp_email_key($email);
+
+    if (!isset($store[$key]) || !$store[$key]['verified'] || !$store[$key]['token']) {
+        json_response(['success' => false, 'message' => 'Session expired or invalid. Please verify your OTP again.'], 401);
+    }
+
+    $entry = $store[$key];
+
+    if (time() > $entry['expires_at']) {
+        unset($store[$key]);
+        otp_store_write($store);
+        json_response(['success' => false, 'message' => 'Update session has expired. Please start again.'], 410);
+    }
+
+    if (!password_verify($token, $entry['token'])) {
+        json_response(['success' => false, 'message' => 'Invalid update token. Please verify your OTP again.'], 401);
+    }
+
+    // Collect updatable fields
+    $allowed_fields = ['name', 'mobile_number', 'department', 'graduation_year', 'designation', 'company'];
+    $updates = [];
+    foreach ($allowed_fields as $field) {
+        if (isset($_POST[$field]) && trim($_POST[$field]) !== '') {
+            $updates[$field] = trim($_POST[$field]);
+        }
+    }
+
+    if (empty($updates) && (!isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK)) {
+        json_response(['success' => false, 'message' => 'No changes submitted.'], 400);
+    }
+
+    // Handle optional new profile image
+    $new_image_url = null;
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+        $img = $_FILES['image'];
+        $ext = strtolower(pathinfo($img['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ALLOWED_EXTENSIONS)) {
+            json_response(['success' => false, 'message' => 'Invalid image format.'], 400);
+        }
+        $uuid_hex      = str_replace('-', '', generate_uuid());
+        $new_filename  = $uuid_hex . '.' . $ext;
+        $new_filepath  = UPLOAD_DIR . '/' . $new_filename;
+        if (!move_uploaded_file($img['tmp_name'], $new_filepath)) {
+            json_response(['success' => false, 'message' => 'Failed to save new profile photo.'], 500);
+        }
+        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? 'https://' : 'http://';
+        $host     = $_SERVER['HTTP_HOST'];
+        $api_pos  = strpos($path, '/api/');
+        $base     = $api_pos !== false ? substr($path, 0, $api_pos) : dirname($path);
+        $base     = rtrim(str_replace('/index.php', '', $base), '/');
+        $new_image_url = $protocol . $host . $base . '/alumni_images/' . $new_filename;
+    }
+
+    // Update record in DB
+    $db_handle = fopen(DB_FILE, 'c+');
+    if (!$db_handle) {
+        json_response(['success' => false, 'message' => 'Database access error.'], 500);
+    }
+
+    flock($db_handle, LOCK_EX);
+    $size    = filesize(DB_FILE);
+    $records = [];
+    if ($size > 0) {
+        $content = fread($db_handle, $size);
+        $records = json_decode($content, true) ?: [];
+    }
+
+    $updated = false;
+    $old_image = null;
+    foreach ($records as &$r) {
+        if (strtolower(trim($r['email'] ?? '')) === $email) {
+            foreach ($updates as $field => $value) {
+                $r[$field] = $value;
+            }
+            if ($new_image_url) {
+                $old_image = $r['image_url'] ?? null;
+                $r['image_url'] = $new_image_url;
+            }
+            $r['updated_at'] = date('Y-m-d H:i:s');
+            $updated = true;
+            break;
+        }
+    }
+    unset($r);
+
+    if ($updated) {
+        ftruncate($db_handle, 0);
+        rewind($db_handle);
+        fwrite($db_handle, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        fflush($db_handle);
+    }
+    flock($db_handle, LOCK_UN);
+    fclose($db_handle);
+
+    if (!$updated) {
+        json_response(['success' => false, 'message' => 'Alumni record not found.'], 404);
+    }
+
+    // Delete old image if replaced
+    if ($old_image) {
+        $old_parts = explode('/', $old_image);
+        $old_fname = end($old_parts);
+        $old_path  = UPLOAD_DIR . '/' . $old_fname;
+        if ($old_fname && file_exists($old_path)) {
+            @unlink($old_path);
+        }
+    }
+
+    // Invalidate the OTP/token so it can't be reused
+    unset($store[$key]);
+    otp_store_write($store);
+
+    json_response(['success' => true, 'message' => 'Your profile has been updated successfully!']);
+}
+
 // 11. Route Not Found
 json_response(['success' => false, 'message' => 'API route not found: ' . $path], 404);
+
 

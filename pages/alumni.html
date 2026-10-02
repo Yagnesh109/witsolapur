@@ -675,6 +675,7 @@
         <h2>Alumni Directory</h2>
         <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end;">
           <button class="register-btn" id="openRegisterModal">🎓 Register as Alumni</button>
+          <button class="register-btn" id="openUpdateModal" style="background: linear-gradient(135deg, #059669, #047857);">✏️ Update My Profile</button>
         </div>
       </div>
       <!-- Filters -->
@@ -837,6 +838,143 @@
     </div>
   </div>
 
+  <!-- ─── Update Alumni Modal (3 steps) ───────────────────────────── -->
+  <div class="modal-overlay" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+    <div class="modal-card" style="max-width: 560px;">
+      <button class="modal-close" id="closeUpdateModal" aria-label="Close">&times;</button>
+
+      <!-- Step 1 — Email Input -->
+      <div id="updateStep1">
+        <h2 id="updateModalTitle">✏️ Update My Profile</h2>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:24px; line-height:1.6;">
+          Enter the email address linked to your alumni profile. We'll send a One-Time Password (OTP) to verify it's you.
+        </p>
+        <div class="status-alert" id="updateStep1Alert"></div>
+        <div class="form-group">
+          <label for="updateEmail">Registered Email Address</label>
+          <input type="email" id="updateEmail" class="form-control" placeholder="e.g. rahul.sharma@example.com" autocomplete="email">
+        </div>
+        <button class="form-submit-btn" id="sendOtpBtn" style="margin-top:8px;">Send OTP</button>
+      </div>
+
+      <!-- Step 2 — OTP Verification -->
+      <div id="updateStep2" style="display:none;">
+        <h2>🔐 Verify OTP</h2>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:24px; line-height:1.6;">
+          Enter the 6-digit OTP sent to <strong id="otpEmailDisplay"></strong>. Valid for 10 minutes.
+        </p>
+        <div class="status-alert" id="updateStep2Alert"></div>
+        <!-- Dev-mode OTP hint (shown only when mail server unavailable) -->
+        <div id="devOtpHint" style="display:none; margin-bottom:16px; padding:12px 16px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:12px; font-size:0.9rem;">
+          <strong>⚠️ Dev Mode:</strong> Mail server unavailable. Your OTP is: <span id="devOtpValue" style="font-family:monospace; font-weight:800; letter-spacing:0.15em; color:#b45309;"></span>
+        </div>
+        <div class="form-group">
+          <label for="otpInput">One-Time Password</label>
+          <input type="text" id="otpInput" class="form-control" placeholder="e.g. 482031" maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+            style="font-size:1.4rem; letter-spacing:0.3em; text-align:center; font-weight:700;">
+        </div>
+        <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+          <button class="form-submit-btn" id="verifyOtpBtn" style="flex:1;">Verify OTP</button>
+          <button type="button" id="resendOtpBtn" style="flex:1; padding:14px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--white); color:var(--secondary-royal); font-weight:700; cursor:pointer; font-family:inherit; font-size:1rem;">Resend OTP</button>
+        </div>
+      </div>
+
+      <!-- Step 3 — Edit Form -->
+      <div id="updateStep3" style="display:none;">
+        <h2>📝 Edit Your Details</h2>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:20px; line-height:1.6;">
+          Update any field below. Leave fields unchanged to keep existing values. Email cannot be changed.
+        </p>
+        <div class="status-alert" id="updateStep3Alert"></div>
+
+        <!-- Current photo preview -->
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px; padding:16px; background:var(--bg-alt); border-radius:12px;">
+          <img id="updateCurrentPhoto" src="" alt="Current profile photo"
+            style="width:64px; height:64px; border-radius:8px; object-fit:cover; border:2px solid var(--border-color); background:var(--white);"
+            onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&fit=crop&q=80'">
+          <div>
+            <p style="font-weight:700; color:var(--secondary-deep); margin:0 0 4px;">Current Profile Photo</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Upload a new photo below to replace it (optional).</p>
+          </div>
+        </div>
+
+        <form id="updateAlumniForm" enctype="multipart/form-data">
+          <input type="hidden" id="updateTokenField" name="token">
+          <input type="hidden" id="updateEmailField" name="email">
+
+          <div class="form-group">
+            <label for="updateName">Full Name</label>
+            <input type="text" id="updateName" name="name" class="form-control" placeholder="e.g. Rahul Sharma">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="updateMobile">Mobile Number</label>
+              <input type="tel" id="updateMobile" name="mobile_number" class="form-control" placeholder="e.g. 9876543210" pattern="[+\s()0-9-]{6,24}">
+            </div>
+            <div class="form-group">
+              <label for="updateDept">Department</label>
+              <select id="updateDept" name="department" class="form-control">
+                <option value="">— Keep existing —</option>
+                <option value="Artificial Intelligence and Machine Learning">AI &amp; ML</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Computer Science and Engineering">Computer Science &amp; Engineering</option>
+                <option value="Computer Technology ">Computer Technology</option>
+                <option value="Construction Technology">Construction Technology</option>
+                <option value="Electronics &amp; Computer ">Electronics &amp; Computer</option>
+                <option value="Electronics Engineering">Electronics Engineering</option>
+                <option value="Electronics and Telecommunication">Electronics &amp; Telecommunication</option>
+                <option value="Environmental Engineering">Environmental Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Industrial Electronics Engineering ">Industrial Electronics Engineering</option>
+                <option value="Mechanical Engineering">Mechanical &amp; Automation</option>
+                <option value="Production Engineering">Production Engineering</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="updateYear">Graduation Year</label>
+              <input type="number" id="updateYear" name="graduation_year" class="form-control" min="1980" max="2100" placeholder="e.g. 2020">
+            </div>
+            <div class="form-group">
+              <label for="updateDesignation">Current Designation</label>
+              <input type="text" id="updateDesignation" name="designation" class="form-control" placeholder="e.g. Senior Software Engineer">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="updateCompany">Current Company / Organization</label>
+            <input type="text" id="updateCompany" name="company" class="form-control" placeholder="e.g. Microsoft">
+          </div>
+
+          <div class="form-group">
+            <label for="updateImage">New Profile Photo <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            <input type="file" id="updateImage" name="image" class="form-control" accept="image/*" style="padding:8px 12px;">
+          </div>
+
+          <button type="submit" class="form-submit-btn" id="updateSubmitBtn" style="margin-top:8px; background:linear-gradient(135deg,#059669,#047857);">
+            Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update success modal -->
+  <div class="modal-overlay" id="updateSuccessModal">
+    <div class="modal-card" style="max-width:430px; text-align:center; padding:40px 32px;">
+      <div style="font-size:3.5rem; margin-bottom:20px;">✅</div>
+      <h2 style="font-size:1.5rem; color:var(--secondary-deep); font-weight:800; margin-bottom:12px; padding:0;">Profile Updated!</h2>
+      <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6; margin-bottom:28px;">
+        Your alumni profile has been successfully updated and is now live in the directory.
+      </p>
+      <button class="form-submit-btn" id="updateSuccessClose" style="margin:0; padding:12px; background:linear-gradient(135deg,#059669,#047857);">Close</button>
+    </div>
+  </div>
+
+
   <!-- --- Footer --- -->
   <footer class="footer">
     <div class="footer-grid">
@@ -878,7 +1016,8 @@
     // Set current year in footer
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    const API_BASE_URL = 'https://witsolapur.org/backend';
+    //const API_BASE_URL = 'https://witsolapur.org/backend';
+    const API_BASE_URL = 'http://localhost/Projects/witsolapur/backend';
     
     
     // --- Sample Fallback Data if Backend API is offline ---
@@ -1497,6 +1636,236 @@
 
     // Initial Load
     loadAlumni();
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // UPDATE ALUMNI — 3-Step Flow (Email → OTP → Edit)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // DOM refs
+    const updateModal        = document.getElementById('updateModal');
+    const openUpdateModal    = document.getElementById('openUpdateModal');
+    const closeUpdateModal   = document.getElementById('closeUpdateModal');
+    const updateSuccessModal = document.getElementById('updateSuccessModal');
+    const updateSuccessClose = document.getElementById('updateSuccessClose');
+
+    // Step 1
+    const updateStep1     = document.getElementById('updateStep1');
+    const updateStep1Alert= document.getElementById('updateStep1Alert');
+    const updateEmailEl   = document.getElementById('updateEmail');
+    const sendOtpBtn      = document.getElementById('sendOtpBtn');
+
+    // Step 2
+    const updateStep2     = document.getElementById('updateStep2');
+    const updateStep2Alert= document.getElementById('updateStep2Alert');
+    const otpEmailDisplay = document.getElementById('otpEmailDisplay');
+    const devOtpHint      = document.getElementById('devOtpHint');
+    const devOtpValue     = document.getElementById('devOtpValue');
+    const otpInput        = document.getElementById('otpInput');
+    const verifyOtpBtn    = document.getElementById('verifyOtpBtn');
+    const resendOtpBtn    = document.getElementById('resendOtpBtn');
+
+    // Step 3
+    const updateStep3       = document.getElementById('updateStep3');
+    const updateStep3Alert  = document.getElementById('updateStep3Alert');
+    const updateCurrentPhoto= document.getElementById('updateCurrentPhoto');
+    const updateAlumniForm  = document.getElementById('updateAlumniForm');
+    const updateTokenField  = document.getElementById('updateTokenField');
+    const updateEmailField  = document.getElementById('updateEmailField');
+    const updateSubmitBtn   = document.getElementById('updateSubmitBtn');
+
+    // State
+    let updateEmail = '';
+    let updateToken = '';
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    function showUpdateAlert(el, msg, type = 'error') {
+      el.className = `status-alert ${type}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearUpdateAlert(el) {
+      el.className = 'status-alert';
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    function resetUpdateModal() {
+      updateEmail = ''; updateToken = '';
+      updateStep1.style.display = 'block';
+      updateStep2.style.display = 'none';
+      updateStep3.style.display = 'none';
+      updateEmailEl.value = '';
+      otpInput.value = '';
+      clearUpdateAlert(updateStep1Alert);
+      clearUpdateAlert(updateStep2Alert);
+      clearUpdateAlert(updateStep3Alert);
+      devOtpHint.style.display = 'none';
+      devOtpValue.textContent = '';
+      updateAlumniForm.reset();
+    }
+
+    // ── Open / Close ─────────────────────────────────────────────────────────
+
+    openUpdateModal.addEventListener('click', () => {
+      resetUpdateModal();
+      updateModal.classList.add('active');
+      updateEmailEl.focus();
+    });
+
+    function closeUpdate() { updateModal.classList.remove('active'); }
+    closeUpdateModal.addEventListener('click', closeUpdate);
+    updateModal.addEventListener('click', e => { if (e.target === updateModal) closeUpdate(); });
+    updateSuccessClose.addEventListener('click', () => updateSuccessModal.classList.remove('active'));
+
+    // ── Step 1 — Send OTP ────────────────────────────────────────────────────
+
+    async function doSendOtp() {
+      const email = updateEmailEl.value.trim();
+      clearUpdateAlert(updateStep1Alert);
+      if (!email || !email.includes('@')) {
+        showUpdateAlert(updateStep1Alert, 'Please enter a valid email address.');
+        return;
+      }
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = 'Sending…';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/alumni/request-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to send OTP.');
+
+        updateEmail = email.toLowerCase();
+        otpEmailDisplay.textContent = email;
+        updateStep1.style.display = 'none';
+        updateStep2.style.display = 'block';
+        otpInput.value = '';
+        otpInput.focus();
+
+        // Dev mode: show OTP on screen when mail() fails
+        if (data.dev_otp) {
+          devOtpValue.textContent = data.dev_otp;
+          devOtpHint.style.display = 'block';
+        } else {
+          devOtpHint.style.display = 'none';
+        }
+      } catch (err) {
+        showUpdateAlert(updateStep1Alert, err.message);
+      } finally {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = 'Send OTP';
+      }
+    }
+
+    sendOtpBtn.addEventListener('click', doSendOtp);
+    updateEmailEl.addEventListener('keypress', e => { if (e.key === 'Enter') doSendOtp(); });
+
+    // ── Step 2 — Verify OTP ──────────────────────────────────────────────────
+
+    async function doVerifyOtp() {
+      const otp = otpInput.value.trim();
+      clearUpdateAlert(updateStep2Alert);
+      if (otp.length !== 6 || !/^\d{6}$/.test(otp)) {
+        showUpdateAlert(updateStep2Alert, 'Please enter the 6-digit OTP.');
+        return;
+      }
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.textContent = 'Verifying…';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/alumni/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: updateEmail, otp })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'OTP verification failed.');
+
+        // Store token and pre-fill form
+        updateToken = data.token;
+        const a = data.alumni;
+        updateTokenField.value = updateToken;
+        updateEmailField.value = updateEmail;
+
+        document.getElementById('updateName').value        = a.name            || '';
+        document.getElementById('updateMobile').value      = a.mobile_number   || '';
+        document.getElementById('updateDept').value        = a.department       || '';
+        document.getElementById('updateYear').value        = a.graduation_year  || '';
+        document.getElementById('updateDesignation').value = a.designation      || '';
+        document.getElementById('updateCompany').value     = a.company          || '';
+        updateCurrentPhoto.src = a.image_url || '';
+
+        updateStep2.style.display = 'none';
+        updateStep3.style.display = 'block';
+      } catch (err) {
+        showUpdateAlert(updateStep2Alert, err.message);
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.textContent = 'Verify OTP';
+      }
+    }
+
+    verifyOtpBtn.addEventListener('click', doVerifyOtp);
+    otpInput.addEventListener('keypress', e => { if (e.key === 'Enter') doVerifyOtp(); });
+
+    // Resend OTP — go back to step 1 with email pre-filled
+    resendOtpBtn.addEventListener('click', async () => {
+      clearUpdateAlert(updateStep2Alert);
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = 'Sending…';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/alumni/request-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: updateEmail })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to resend OTP.');
+        otpInput.value = '';
+        showUpdateAlert(updateStep2Alert, 'New OTP sent! Check your inbox.', 'success');
+        if (data.dev_otp) { devOtpValue.textContent = data.dev_otp; devOtpHint.style.display = 'block'; }
+      } catch (err) {
+        showUpdateAlert(updateStep2Alert, err.message);
+      } finally {
+        resendOtpBtn.disabled = false;
+        resendOtpBtn.textContent = 'Resend OTP';
+      }
+    });
+
+    // ── Step 3 — Submit Update ───────────────────────────────────────────────
+
+    updateAlumniForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearUpdateAlert(updateStep3Alert);
+      updateSubmitBtn.disabled = true;
+      updateSubmitBtn.innerHTML = '<span class="loading-spinner"></span> Saving…';
+
+      try {
+        const formData = new FormData(updateAlumniForm);
+        const res = await fetch(`${API_BASE_URL}/api/alumni/update`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Update failed.');
+
+        // Success
+        updateModal.classList.remove('active');
+        updateSuccessModal.classList.add('active');
+        // Reload alumni grid to reflect changes
+        loadAlumni();
+      } catch (err) {
+        showUpdateAlert(updateStep3Alert, err.message);
+      } finally {
+        updateSubmitBtn.disabled = false;
+        updateSubmitBtn.textContent = 'Save Changes';
+      }
+    });
+
   </script>
+
 </body>
 </html>
