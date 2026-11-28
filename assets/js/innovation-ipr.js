@@ -11,27 +11,37 @@
 // 1. ORIGINAL VERIFIED DATA REPOSITORY
 // =========================================================================
 
-// ── 1. Innovations by Students (Original Data) ────────────────────────────
+// ── 1. Innovations by Students (Original Data - Deep Tech Priority) ───────
 const innovationsData = [
   {
-    title: "ECOBRIXA (Turning Plastic Waste into Sustainable Bricks)",
-    department: "Electronics & Telecommunication Engineering",
-    mentor: "Dr. S. K. Kulkarni",
-    team: "Student Innovation Team: Rohit Barbade (Mentor: Dr. S. K. Kulkarni)",
-    students: "Rohit Barbade",
-    description: "The proposed solution improves plastic waste management by converting suitable waste plastic into durable and useful construction bricks through an optimized processing and moulding method. The technical improvement focuses on achieving a better balance between strength, weight, cost and durability while reducing dependence on conventional clay-based bricks.",
-    photo: "../assets/images/innovation_ipr/Eco Bricks.JPG",
-    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/02_Ecobrixa_1Page_Report-v3.pdf"
+    title: "Nimittam AI – An Offline LLM App for Large Gatherings",
+    department: "Electronics Engineering (UG: Electronics & Computer Engineering)",
+    mentor: "Dr. R. S. Khamitkar & Mr. Mahesh Lambe (Unify Dynamics LLC, USA)",
+    team: "Student Innovation Team: Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan (Mentors: Dr. R. S. Khamitkar, Mr. Mahesh Lambe)",
+    students: "Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan",
+    description: "Nimittam AI is an offline-first, Large Language Model (LLM)-based conversational assistant designed to provide accessible information and assistance during large public gatherings such as Kumbh Mela and festivals. Operating on Google's Gemma 3n model on edge devices, it enables responsive AI interactions without requiring continuous cloud or internet connectivity.",
+    photo: "../assets/images/innovation_ipr/Nimittam_AI.jpg",
+    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/05_Nimittam_AI_1Page_Report-v3.pdf"
   },
   {
-    title: "BREW CREW (Converting Brewed Tea into Durable & Beautiful Boards)",
-    department: "Information Technology",
-    mentor: "Mr. Samprit Patel",
-    team: "Student Innovation Team: Madhura Agnihotri, Yashraj Ingale (Mentor: Mr. Samprit Patel)",
-    students: "Madhura Agnihotri, Yashraj Ingale",
-    description: "A circular-economy material innovation project that transforms India's massive daily brewed tea waste into sustainable, durable furniture boards. The process collects, cleans, grinds, and compresses spent tea leaves with industrial binders and protective coatings to create eco-friendly boards as a cost-competitive alternative to conventional plywood and MDF.",
-    photo: "../assets/images/innovation_ipr/BrewCrew.JPG",
-    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/01_BrewBoard_1Page_Report-v3.pdf"
+    title: "CuroSyte – Wearable Smart Glasses",
+    department: "Electronics Engineering (UG: Electronics & Computer Engineering)",
+    mentor: "Dr. R. S. Khamitkar",
+    team: "Student Innovation Team: Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan (Mentor: Dr. R. S. Khamitkar)",
+    students: "Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan",
+    description: "CuroSyte is a wearable smart-glasses prototype integrating custom electronic modules into an everyday eyeglass form factor for hands-free digital interaction. Features a compact visual display interface bringing context-aware computing and human-device interaction closer to the user in a lightweight form.",
+    photo: "../assets/images/innovation_ipr/CuroSyte.png",
+    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/06_CuroSyte_1Page_Report-v3.pdf"
+  },
+  {
+    title: "Battery Thermal Management System (BTMS)",
+    department: "Mechanical Engineering",
+    mentor: "Mr. G. N. Samleti",
+    team: "Student Innovation Team: Prathmesh Bhandare, Vinayak Shilwant, Ganesh Bhanji, Sarthak Metkari, Arya Chavare, Vijayalaxmi Kalshetti (Mentor: Mr. G. N. Samleti)",
+    students: "Prathmesh Bhandare, Vinayak Shilwant, Ganesh Bhanji, Sarthak Metkari, Arya Chavare, Vijayalaxmi Kalshetti",
+    description: "Addressing critical safety and performance degradation caused by battery overheating in electric scooters, this BTMS maintains optimal battery operating temperatures during charging and usage, significantly enhancing vehicle safety and lifespan. Secured a development grant of Rs. 50,000 from La Fondation Dassault Systèmes.",
+    photo: "../assets/images/innovation_ipr/BTMS.png",
+    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/07_Battery_Thermal_Management_System_1Page_Report.pdf"
   },
   {
     title: "Design & Manufacturing of Back Pain Relief Mechanism for Manual Load Movement",
@@ -54,34 +64,24 @@ const innovationsData = [
     pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/04_Powered_Vacuum_Aspirator_1Page_Report-v3.pdf"
   },
   {
-    title: "Battery Thermal Management System (BTMS)",
-    department: "Mechanical Engineering",
-    mentor: "Mr. G. N. Samleti",
-    team: "Student Innovation Team: Prathmesh Bhandare, Vinayak Shilwant, Ganesh Bhanji, Sarthak Metkari, Arya Chavare, Vijayalaxmi Kalshetti (Mentor: Mr. G. N. Samleti)",
-    students: "Prathmesh Bhandare, Vinayak Shilwant, Ganesh Bhanji, Sarthak Metkari, Arya Chavare, Vijayalaxmi Kalshetti",
-    description: "Addressing critical safety and performance degradation caused by battery overheating in electric scooters, this BTMS maintains optimal battery operating temperatures during charging and usage, significantly enhancing vehicle safety and lifespan. Secured a development grant of Rs. 50,000 from La Fondation Dassault Systèmes.",
-    photo: "../assets/images/innovation_ipr/BTMS.png",
-    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/07_Battery_Thermal_Management_System_1Page_Report.pdf"
+    title: "ECOBRIXA (Turning Plastic Waste into Sustainable Bricks)",
+    department: "Electronics & Telecommunication Engineering",
+    mentor: "Dr. S. K. Kulkarni",
+    team: "Student Innovation Team: Rohit Barbade (Mentor: Dr. S. K. Kulkarni)",
+    students: "Rohit Barbade",
+    description: "The proposed solution improves plastic waste management by converting suitable waste plastic into durable and useful construction bricks through an optimized processing and moulding method. The technical improvement focuses on achieving a better balance between strength, weight, cost and durability while reducing dependence on conventional clay-based bricks.",
+    photo: "../assets/images/innovation_ipr/Eco Bricks.JPG",
+    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/02_Ecobrixa_1Page_Report-v3.pdf"
   },
   {
-    title: "CuroSyte – Wearable Smart Glasses",
-    department: "Electronics Engineering (UG: Electronics & Computer Engineering)",
-    mentor: "Dr. R. S. Khamitkar",
-    team: "Student Innovation Team: Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan (Mentor: Dr. R. S. Khamitkar)",
-    students: "Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan",
-    description: "CuroSyte is a wearable smart-glasses prototype integrating custom electronic modules into an everyday eyeglass form factor for hands-free digital interaction. Features a compact visual display interface bringing context-aware computing and human-device interaction closer to the user in a lightweight form.",
-    photo: "../assets/images/innovation_ipr/CuroSyte.png",
-    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/06_CuroSyte_1Page_Report-v3.pdf"
-  },
-  {
-    title: "Nimittam AI – An Offline LLM App for Large Gatherings",
-    department: "Electronics Engineering (UG: Electronics & Computer Engineering)",
-    mentor: "Dr. R. S. Khamitkar & Mr. Mahesh Lambe (Unify Dynamics LLC, USA)",
-    team: "Student Innovation Team: Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan (Mentors: Dr. R. S. Khamitkar, Mr. Mahesh Lambe)",
-    students: "Mr. Rithik Purohit, Mr. Padmanabh Kulkarni, Mr. Krishna Shingan",
-    description: "Nimittam AI is an offline-first, Large Language Model (LLM)-based conversational assistant designed to provide accessible information and assistance during large public gatherings such as Kumbh Mela and festivals. Operating on Google's Gemma 3n model on edge devices, it enables responsive AI interactions without requiring continuous cloud or internet connectivity.",
-    photo: "../assets/images/innovation_ipr/Nimittam_AI.jpg",
-    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/05_Nimittam_AI_1Page_Report-v3.pdf"
+    title: "BREW CREW (Converting Brewed Tea into Durable & Beautiful Boards)",
+    department: "Information Technology",
+    mentor: "Mr. Samprit Patel",
+    team: "Student Innovation Team: Madhura Agnihotri, Yashraj Ingale (Mentor: Mr. Samprit Patel)",
+    students: "Madhura Agnihotri, Yashraj Ingale",
+    description: "A circular-economy material innovation project that transforms India's massive daily brewed tea waste into sustainable, durable furniture boards. The process collects, cleans, grinds, and compresses spent tea leaves with industrial binders and protective coatings to create eco-friendly boards as a cost-competitive alternative to conventional plywood and MDF.",
+    photo: "../assets/images/innovation_ipr/BrewCrew.JPG",
+    pdfUrl: "../assets/documents/innovation_enterprenurship_and_ipr/01_BrewBoard_1Page_Report-v3.pdf"
   }
 ];
 
@@ -918,21 +918,16 @@ function createAwardCard(item, index) {
         </div>
       </div>
       <div class="ipr-item-card__body">
-        <h3 class="ipr-item-card__title" title="${safeAwardName}">${safeAwardName}</h3>
-
-        <div class="ipr-field-row">
-          <span class="ipr-field-label"><i class="fa-solid fa-trophy"></i> Award Name:</span>
-          <span class="ipr-field-value">${safeAwardName}</span>
+        <div class="ipr-field-row" style="margin-bottom: 6px;">
+          <span class="dept-pill" style="color: #b45309; background: #fef3c7; border-color: #fde68a;">
+            <i class="fa-solid fa-lightbulb"></i> Innovation
+          </span>
         </div>
+        <h3 class="ipr-item-card__title" title="${safeArea}">${safeArea}</h3>
 
         <div class="ipr-field-row">
           <span class="ipr-field-label"><i class="fa-solid fa-user-graduate"></i> Awardee Name:</span>
           <span class="ipr-field-value">${safeWardeName}</span>
-        </div>
-
-        <div class="ipr-field-row" style="margin-top: 4px;">
-          <span class="ipr-field-label"><i class="fa-solid fa-lightbulb"></i> Innovation:</span>
-          <span class="ipr-field-value" style="font-style: italic;">${safeArea}</span>
         </div>
 
         <div class="fund-box-gold">
@@ -1368,11 +1363,16 @@ function openDetailModal(tabKey, itemIndex) {
     iconClass = "fa-trophy";
     headerColor = "linear-gradient(135deg, #78350f, #d97706)";
     bodyHtml = `
-      <h2 class="ipr-modal-title">${escapeHtml(item.awardName)}</h2>
+      <div style="margin-bottom: 8px;">
+        <span class="dept-pill" style="color: #b45309; background: #fef3c7; border-color: #fde68a;">
+          <i class="fa-solid fa-lightbulb"></i> Innovation
+        </span>
+      </div>
+      <h2 class="ipr-modal-title" style="margin-top: 0;">${escapeHtml(item.innovationArea)}</h2>
 
       <div class="ipr-modal-field">
-        <div class="ipr-modal-label"><i class="fa-solid fa-trophy"></i> Award Name / Platform</div>
-        <div class="ipr-modal-value">${escapeHtml(item.awardName)}</div>
+        <div class="ipr-modal-label"><i class="fa-solid fa-trophy"></i> Award Recognition / Platform</div>
+        <div class="ipr-modal-value" style="font-weight: 700; color: #92400e;">${escapeHtml(item.awardName)}</div>
       </div>
 
       <div class="ipr-modal-field">
@@ -1383,11 +1383,6 @@ function openDetailModal(tabKey, itemIndex) {
       <div class="ipr-modal-field" style="background: #fefce8; border-color: #fde047;">
         <div class="ipr-modal-label" style="color: #92400e;"><i class="fa-solid fa-hand-holding-dollar"></i> Fund / Prize Amount Received</div>
         <div class="ipr-modal-value" style="color: #78350f; font-size: 1.15rem; font-weight: 800;">${escapeHtml(item.fund)}</div>
-      </div>
-
-      <div class="ipr-modal-desc-box" style="border-left-color: #d97706; background: #fffbeb;">
-        <div class="ipr-modal-label" style="color: #92400e;"><i class="fa-solid fa-lightbulb"></i> Innovation Area / Winning Technology</div>
-        <p class="ipr-modal-desc-text" style="font-weight: 600; color: #451a03;">${escapeHtml(item.innovationArea)}</p>
       </div>
     `;
   }
