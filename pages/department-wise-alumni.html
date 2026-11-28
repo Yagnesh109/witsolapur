@@ -428,7 +428,7 @@
   <script src="../assets/js/main.js"></script>
   <script>
     const API_BASE_URL = 'https://witsolapur.org/backend';
-
+    //const API_BASE_URL = 'http://localhost/Projects/witsolapur/backend';
     const authForm = document.getElementById('authForm');
     const secretCodeInput = document.getElementById('secretCode');
     const authAlert = document.getElementById('authAlert');
@@ -570,7 +570,7 @@
             <h3 class="alumni-name">${escapeHTML(alumnus.name)}</h3>
             <div class="alumni-meta">
               <span class="badge-year">Batch of ${escapeHTML(alumnus.graduation_year)}</span>
-              <span class="badge-dept">${escapeHTML(department.name)}</span>
+              <span class="badge-dept">${escapeHTML((alumnus.department || department.name).trim())}</span>
             </div>
             <div class="alumni-work">
               <div class="alumni-job">${escapeHTML(alumnus.designation)}</div>

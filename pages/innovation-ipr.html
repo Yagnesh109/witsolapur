@@ -5,106 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Innovation Entrepreneurship and IPR | WIT Solapur</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/branch.css">
   <link rel="stylesheet" href="../assets/css/about-pages.css">
-  <style>
-    /* Innovation & IPR Grid Styles */
-    .ipr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 32px;
-      margin-top: 24px;
-      margin-bottom: 56px;
-    }
-
-    .ipr-card {
-      background: var(--white);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 36px;
-      box-shadow: 0 6px 20px rgba(15, 76, 129, 0.03);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .ipr-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: var(--gradient-primary);
-    }
-
-    .ipr-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 16px 35px rgba(15, 76, 129, 0.08);
-    }
-
-    .ipr-icon {
-      font-size: 2.25rem;
-      color: var(--secondary-royal);
-      margin-bottom: 24px;
-      background: var(--bg-alt);
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border-color);
-    }
-
-    .ipr-card h3 {
-      font-size: 1.25rem;
-      color: var(--secondary-deep);
-      margin: 0 0 12px 0;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-
-    .ipr-card p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      line-height: 1.6;
-      margin: 0 0 28px 0;
-      flex-grow: 1;
-    }
-
-    .ipr-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 12px 24px;
-      border-radius: 99px;
-      text-decoration: none;
-      transition: all 0.25s ease;
-      font-family: inherit;
-      border: none;
-      cursor: pointer;
-    }
-
-    .ipr-btn-primary {
-      color: var(--white) !important;
-      background: var(--gradient-primary);
-      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
-    }
-
-    .ipr-btn-primary:hover {
-      background: linear-gradient(135deg, var(--secondary-royal), var(--secondary-deep));
-      box-shadow: 0 8px 20px rgba(15, 76, 129, 0.3);
-      transform: translateY(-2px);
-    }
-  </style>
+  <link rel="stylesheet" href="../assets/css/innovation-ipr.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<body class="about-page">
+<body class="dept-page">
 
   <!-- --- Header --- -->
   <header class="site-header site-header--dept" id="siteHeader">
@@ -134,51 +40,76 @@
     <div class="mega-menu" id="megaMenu" aria-hidden="true"></div>
   </header>
 
-  <!-- --- Main Container --- -->
-  <main class="about-container">
-    <header class="page-header">
-      <h1>Innovation Entrepreneurship and IPR</h1>
-      <p class="subtitle">Official policy guidelines, implementation committees, and startup guides for Walchand Institute of Technology.</p>
-    </header>
+  <!-- --- Department Menu (Responsive Sidebar on Desktop, Sticky Horizontal Bar on Mobile) --- -->
+  <aside class="dept-sidebar" id="deptSidebar" aria-label="Innovation &amp; IPR Navigation">
+    <button class="dept-sidebar__collapse" id="collapseSidebar" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <nav class="dept-sidebar__nav" role="tablist">
+      <a href="#innovations" class="dept-sidebar__link active" data-tab="innovations" role="tab" aria-selected="true">
+        <span class="dept-sidebar__emoji" aria-hidden="true">💡</span>
+        <span class="dept-sidebar__label">Innovations</span>
+      </a>
+      <a href="#startups" class="dept-sidebar__link" data-tab="startups" role="tab" aria-selected="false">
+        <span class="dept-sidebar__emoji" aria-hidden="true">🚀</span>
+        <span class="dept-sidebar__label">Startups by Students</span>
+      </a>
+      <a href="#patents" class="dept-sidebar__link" data-tab="patents" role="tab" aria-selected="false">
+        <span class="dept-sidebar__emoji" aria-hidden="true">📑</span>
+        <span class="dept-sidebar__label">IPR &amp; Patents Filed</span>
+      </a>
+      <a href="#awards" class="dept-sidebar__link" data-tab="awards" role="tab" aria-selected="false">
+        <span class="dept-sidebar__emoji" aria-hidden="true">🏆</span>
+        <span class="dept-sidebar__label">Awards &amp; Achievements</span>
+      </a>
+      <a href="#policies" class="dept-sidebar__link" data-tab="policies" role="tab" aria-selected="false">
+        <span class="dept-sidebar__emoji" aria-hidden="true">📜</span>
+        <span class="dept-sidebar__label">Policies &amp; Guidelines</span>
+      </a>
+    </nav>
+  </aside>
+  <div class="dept-sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
-    <div class="ipr-grid">
-      <!-- Card 1: Implementation Committee -->
-      <div class="ipr-card">
-        <div>
-          <div class="ipr-icon">👥</div>
-          <h3>Committee for Implementation of Innovation and Start Up Policy</h3>
-          <p>Committee list and startup policy team for implementing the National Innovation and Start-up Policy (NISP) framework at the institute.</p>
-        </div>
-        <a href="../assets/documents/innovation_enterprenurship_and_ipr/Innovation-and-startup-policy-implementation-team.pdf" class="ipr-btn ipr-btn-primary" target="_blank">
-          <span>📄</span> Click to View Document
-        </a>
-      </div>
+  <!-- --- Main Layout --- -->
+  <div class="dept-layout">
+    <main class="main-content">
+      
+      <!-- Top Title Header -->
+      <header class="page-header" style="text-align: left; margin-bottom: 28px;">
+        <h1 style="color: var(--dept-dark, #0F4C81); font-size: clamp(1.8rem, 3.5vw, 2.5rem); margin-bottom: 8px;">Innovation, Entrepreneurship and IPR</h1>
+        <p class="subtitle" style="margin: 0; max-width: 900px; font-size: 1rem; color: var(--text-secondary, #475569);">
+          Official repository of innovative engineering projects, MSME registered startups, intellectual property rights, and prestigious national competitive awards 
+        </p>
+      </header>
 
-      <!-- Card 2: NISP Guiding Framework -->
-      <div class="ipr-card">
-        <div>
-          <div class="ipr-icon">🏛️</div>
-          <h3>NISP Guiding Framework by AICTE</h3>
-          <p>National Innovation and Start-up Policy (NISP) guiding framework issued by the All India Council for Technical Education (AICTE).</p>
+      <!-- Dynamic Content Section -->
+      <section id="iprSection" class="content-section">
+        <div class="section-header">
+          <h1 id="sectionTitle">💡 Innovation by Students</h1>
+          <span class="category-stats-badge" id="sectionCountBadge">
+            <i class="fa-solid fa-layer-group"></i> Total Records
+          </span>
         </div>
-        <a href="../assets/documents/innovation_enterprenurship_and_ipr/NISP-2019-Guiding-Framework-By-AICTE.pdf" class="ipr-btn ipr-btn-primary" target="_blank">
-          <span>📄</span> Click to View Document
-        </a>
-      </div>
 
-      <!-- Card 3: WIT Policy 2021 -->
-      <div class="ipr-card">
-        <div>
-          <div class="ipr-icon">💡</div>
-          <h3>WIT Innovation and Start Up Policy 2021</h3>
-          <p>The official Walchand Institute of Technology Innovation and Start-up Policy document enacted in 2021 to support incubation and ventures.</p>
+        <div class="section-body" style="padding: 24px;">
+          <div class="category-intro-box">
+            <div>
+              <p id="sectionSubtitle">
+                Showcasing pioneering student engineering projects, IoT systems, and technological prototypes developed at WIT Solapur.
+              </p>
+            </div>
+          </div>
+
+          <!-- Cards Grid: displays exactly 6 cards per page -->
+          <div id="cardsGrid" class="ipr-cards-grid" aria-live="polite"></div>
+
+          <!-- Pagination Bar -->
+          <nav id="paginationBar" class="pagination-bar" aria-label="Page navigation"></nav>
         </div>
-        <a href="../assets/documents/innovation_enterprenurship_and_ipr/WIT-Innovation-Startup-Policy.pdf" class="ipr-btn ipr-btn-primary" target="_blank">
-          <span>📄</span> Click to View Document
-        </a>
-      </div>
-    </div>
-  </main>
+      </section>
+
+    </main>
+  </div>
 
   <!-- --- Footer --- -->
   <footer class="footer">
@@ -216,6 +147,33 @@
     </div>
   </footer>
 
+  <!-- Detail Popup Modal (Scrollable & Responsive) -->
+  <div id="iprDetailModal" class="ipr-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle" aria-hidden="true">
+    <div class="ipr-modal-dialog">
+      <div class="ipr-modal-header" id="modalHeaderEl">
+        <div class="ipr-modal-header-tag" id="modalCategoryTag">
+          <i class="fa-solid fa-circle-info"></i> Project Details
+        </div>
+        <button type="button" class="ipr-modal-close-btn" id="closeDetailModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="ipr-modal-body" id="modalBodyContent">
+        <!-- Content dynamically injected via JavaScript -->
+      </div>
+      <div class="ipr-modal-footer" id="modalFooterContent">
+        <!-- Footer dynamically injected via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal (Enlarged High-Resolution Preview) -->
+  <div id="iprImageLightbox" class="ipr-lightbox-overlay" role="dialog" aria-modal="true" aria-label="Image preview" aria-hidden="true">
+    <button type="button" class="ipr-lightbox-close" id="closeLightboxBtn" aria-label="Close lightbox">&times;</button>
+    <img src="" alt="Enlarged preview" id="lightboxImg" class="ipr-lightbox-img">
+    <div class="ipr-lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- Scripts -->
   <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/innovation-ipr.js"></script>
 </body>
 </html>

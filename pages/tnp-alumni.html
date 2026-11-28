@@ -241,10 +241,122 @@
     .page-ellipsis { padding: 8px 4px; color: var(--text-muted); font-weight: 600; }
 
     /* ── Back-to-top ──────────────────────────────────────────── */
-    .section-note {
+    /* ── Lock Screen Overlay ────────────────────────────────── */
+    .lock-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(15, 76, 129, 0.08);
+      text-align: center;
+    }
+    .lock-card h2 {
+      font-size: 1.5rem;
+      color: var(--secondary-deep);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+    .lock-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.2em;
+    }
+    .lock-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--gradient-primary);
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+    }
+    .lock-btn:hover {
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+    .lock-error {
+      color: #EF4444;
       font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 8px;
+      margin-top: 12px;
+      display: none;
+      font-weight: 600;
+    }
+    .logout-btn {
+      padding: 8px 18px;
+      border-radius: 99px;
+      background: var(--bg-alt);
+      color: var(--secondary-deep);
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+    .logout-btn:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 99px;
+      background: #107C41;
+      color: #ffffff !important;
+      border: 1px solid #0e6b38;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(16, 124, 65, 0.22);
+      text-decoration: none;
+    }
+    .export-btn:hover {
+      background: #0d6535;
+      box-shadow: 0 5px 14px rgba(16, 124, 65, 0.35);
+      transform: translateY(-1px);
+    }
+    .export-btn:active {
+      transform: translateY(0);
+    }
+    .export-btn svg {
+      flex-shrink: 0;
     }
 
     @media (max-width: 640px) {
@@ -255,6 +367,17 @@
   </style>
 </head>
 <body class="about-page">
+
+  <!-- Lock Screen Overlay -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <h2>T&amp;P Portal Access</h2>
+      <p>Please enter the Training &amp; Placement passcode to view approved alumni records.</p>
+      <input type="password" id="passcodeInput" class="lock-input" placeholder="••••••••" autofocus>
+      <button class="lock-btn" id="unlockBtn">Verify &amp; Unlock</button>
+      <div class="lock-error" id="lockError">Invalid passcode. Please try again.</div>
+    </div>
+  </div>
 
   <!-- ─── Navigation ──────────────────────────────────────────── -->
   <header class="site-header site-header--dept" id="siteHeader">
@@ -280,15 +403,27 @@
   </header>
 
   <!-- ─── Hero Banner ─────────────────────────────────────────── -->
-  <section class="page-hero about-hero">
-    <div class="page-hero-content">
-      <h1>T&amp;P Alumni Directory</h1>
-      <p class="subtitle">Browse verified alumni from the Training &amp; Placement Cell — industry leaders, innovators, and WITians making an impact worldwide.</p>
-    </div>
-  </section>
+ 
 
   <!-- ─── Main Content ─────────────────────────────────────────── -->
   <main class="tnp-container">
+
+    <section class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
+      <div class="dashboard-title">
+        <h1 style="font-size:1.8rem; color:var(--secondary-deep); font-weight:800; margin:0;">T&amp;P Alumni Verification Panel</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="export-btn" id="exportBtnTop" style="display: none;" title="Download Approved Alumni as Excel">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download Excel</span>
+        </button>
+        <button class="logout-btn" id="logoutBtn">🔒 Lock Panel</button>
+      </div>
+    </section>
 
     <!-- Stats -->
     <section class="stats-grid" aria-label="Alumni statistics">
@@ -330,6 +465,14 @@
           <h2 style="font-size:1.5rem; color:var(--secondary-deep); font-weight:800; margin:0 0 4px;">🎓 Approved Alumni</h2>
           <p class="section-note" id="resultCount">Loading alumni profiles…</p>
         </div>
+        <button class="export-btn" id="exportBtn" style="display: none;" title="Download Approved Alumni as Excel">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download Excel</span>
+        </button>
       </div>
       <div class="table-responsive">
         <table class="about-table" aria-label="Approved Alumni Table">
@@ -428,8 +571,14 @@
     document.getElementById('year').textContent = new Date().getFullYear();
 
     const API_BASE_URL = 'https://witsolapur.org/backend';
+    //const API_BASE_URL = 'http://localhost/Projects/witsolapur/backend';
 
     // ── DOM refs ─────────────────────────────────────────────────
+    const lockScreen     = document.getElementById('lockScreen');
+    const passcodeInput  = document.getElementById('passcodeInput');
+    const unlockBtn      = document.getElementById('unlockBtn');
+    const lockError      = document.getElementById('lockError');
+    const logoutBtn      = document.getElementById('logoutBtn');
     const tnpTableBody   = document.getElementById('tnpTableBody');
     const tnpSearch      = document.getElementById('tnpSearch');
     const filterDept     = document.getElementById('filterDept');
@@ -442,11 +591,107 @@
     const statDepts      = document.getElementById('statDepts');
     const statYears      = document.getElementById('statYears');
 
+    let tnpPasscode = '';
     let allAlumni  = [];
     let currentPage = 1;
     const ITEMS_PER_PAGE = 20;
 
+    // ── Authentication ───────────────────────────────────────────
+    function showExportButtons() {
+      document.querySelectorAll('.export-btn').forEach(btn => {
+        btn.style.display = 'inline-flex';
+      });
+    }
+
+    function hideExportButtons() {
+      document.querySelectorAll('.export-btn').forEach(btn => {
+        btn.style.display = 'none';
+      });
+    }
+
+    function handleExportExcel() {
+      const code = tnpPasscode || sessionStorage.getItem('tnp_passcode');
+      if (!code) {
+        alert('Passcode required. Please unlock the panel first.');
+        return;
+      }
+      let exportUrl = `${API_BASE_URL}/api/tnp/alumni/export?passcode=${encodeURIComponent(code)}`;
+      const deptVal = filterDept ? filterDept.value : 'All';
+      const yearVal = filterYear ? filterYear.value : 'All';
+      if (deptVal && deptVal !== 'All') {
+        exportUrl += `&dept=${encodeURIComponent(deptVal)}`;
+      }
+      if (yearVal && yearVal !== 'All') {
+        exportUrl += `&year=${encodeURIComponent(yearVal)}`;
+      }
+      window.location.href = exportUrl;
+    }
+
+    document.querySelectorAll('.export-btn').forEach(btn => {
+      btn.addEventListener('click', handleExportExcel);
+    });
+
+    function checkSessionAuth() {
+      const savedPasscode = sessionStorage.getItem('tnp_passcode');
+      if (savedPasscode) {
+        tnpPasscode = savedPasscode;
+        lockScreen.classList.add('hidden');
+        showExportButtons();
+        loadAlumni();
+      }
+    }
+
+    async function attemptUnlock() {
+      const code = passcodeInput.value.trim();
+      if (!code) return;
+
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = 'Verifying...';
+      lockError.style.display = 'none';
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/tnp/verify-passcode`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: code })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          tnpPasscode = code;
+          sessionStorage.setItem('tnp_passcode', code);
+          lockScreen.classList.add('hidden');
+          showExportButtons();
+          loadAlumni();
+        } else {
+          throw new Error('Invalid passcode');
+        }
+      } catch (error) {
+        lockError.style.display = 'block';
+        passcodeInput.value = '';
+        passcodeInput.focus();
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Verify & Unlock';
+      }
+    }
+
+    unlockBtn.addEventListener('click', attemptUnlock);
+    passcodeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') attemptUnlock();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('tnp_passcode');
+      tnpPasscode = '';
+      hideExportButtons();
+      lockScreen.classList.remove('hidden');
+      passcodeInput.focus();
+    });
+
     // ── Escape HTML ──────────────────────────────────────────────
+
     function escapeHTML(str) {
       if (!str) return '';
       return String(str).replace(/[&<>'"]/g,
@@ -680,7 +925,7 @@
     });
 
     // ── Init ─────────────────────────────────────────────────────
-    loadAlumni();
+    checkSessionAuth();
   </script>
 </body>
 </html>

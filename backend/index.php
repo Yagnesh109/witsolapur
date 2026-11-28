@@ -8,7 +8,7 @@
 // Enable CORS for all routes (equivalent to Flask-CORS)
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, X-Admin-Passcode, Authorization");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Passcode, X-TNP-Passcode, Authorization");
 
 // Handle preflight OPTIONS requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -20,8 +20,10 @@ define('UPLOAD_DIR', __DIR__ . '/alumni_images');
 define('DB_FILE', __DIR__ . '/alumni_db.json');
 define('OTP_STORE_FILE', __DIR__ . '/otp_store.json');
 define('ADMIN_PASSCODE', getenv('ADMIN_PASSCODE') ?: 'admin123');
+define('TNP_PASSCODE',   getenv('TNP_PASSCODE')   ?: 'tnp@wit');
 define('ALLOWED_EXTENSIONS', ['png', 'jpg', 'jpeg', 'gif', 'webp']);
 define('OTP_EXPIRY_SECONDS', 600); // 10 minutes
+
 
 
 // Ensure upload directory exists
@@ -278,6 +280,17 @@ if ($method === 'POST' && preg_match('#/api/admin/verify-passcode$#', $path)) {
     }
 }
 
+// 5b. T&P: Verify Passcode (POST /api/tnp/verify-passcode)
+if ($method === 'POST' && preg_match('#/api/tnp/verify-passcode$#', $path)) {
+    $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+    $passcode = isset($input['passcode']) ? $input['passcode'] : null;
+    if ($passcode === TNP_PASSCODE) {
+        json_response(['success' => true, 'message' => 'T&P passcode verified!']);
+    } else {
+        json_response(['success' => false, 'message' => 'Invalid T&P passcode.'], 401);
+    }
+}
+
 // 6. Admin: Approve Alumni (POST /api/admin/alumni/([^/]+)/approve)
 if ($method === 'POST' && preg_match('#/api/admin/alumni/([^/]+)/approve$#', $path, $matches)) {
     verify_admin();
@@ -377,18 +390,30 @@ if ($method === 'DELETE' && preg_match('#/api/admin/alumni/([^/]+)$#', $path, $m
     }
 }
 
-// 8. Admin: Export Approved Alumni as Excel (GET /api/admin/alumni/export)
-if ($method === 'GET' && preg_match('#/api/admin/alumni/export$#', $path)) {
+// 8. Admin & T&P: Export Approved Alumni as Excel (GET /api/admin/alumni/export or /api/tnp/alumni/export)
+if ($method === 'GET' && preg_match('#/api/(admin|tnp)/alumni/export$#', $path)) {
     // Authenticate passcode from query parameters or header
-    $passcode = isset($_GET['passcode']) ? $_GET['passcode'] : (isset($_SERVER['HTTP_X_ADMIN_PASSCODE']) ? $_SERVER['HTTP_X_ADMIN_PASSCODE'] : null);
-    if (!$passcode || $passcode !== ADMIN_PASSCODE) {
-        json_response(['success' => false, 'message' => 'Unauthorized admin passcode.'], 401);
+    $passcode = isset($_GET['passcode']) ? $_GET['passcode'] : (isset($_SERVER['HTTP_X_ADMIN_PASSCODE']) ? $_SERVER['HTTP_X_ADMIN_PASSCODE'] : (isset($_SERVER['HTTP_X_TNP_PASSCODE']) ? $_SERVER['HTTP_X_TNP_PASSCODE'] : null));
+    $is_admin = ($passcode && $passcode === ADMIN_PASSCODE);
+    $is_tnp   = ($passcode && $passcode === TNP_PASSCODE);
+
+    if (!$is_admin && !$is_tnp) {
+        json_response(['success' => false, 'message' => 'Unauthorized passcode.'], 401);
     }
+
+    $filter_dept = (isset($_GET['dept']) && $_GET['dept'] !== 'All') ? trim($_GET['dept']) : null;
+    $filter_year = (isset($_GET['year']) && $_GET['year'] !== 'All') ? trim($_GET['year']) : null;
 
     $all_alumni = db_get_all();
     $approved = [];
     foreach ($all_alumni as $a) {
         if (isset($a['status']) && $a['status'] === 'Approved') {
+            if ($filter_dept && isset($a['department']) && $a['department'] !== $filter_dept) {
+                continue;
+            }
+            if ($filter_year && isset($a['graduation_year']) && strval($a['graduation_year']) !== strval($filter_year)) {
+                continue;
+            }
             $approved[] = $a;
         }
     }
@@ -644,59 +669,169 @@ if ($method === 'POST' && preg_match('#/api/alumni/verify-dept-code$#', $path)) 
     $DEPT_SECRET_CODES = [
         'CSE' => [
             'name' => 'Computer Science and Engineering',
-            'aliases' => ['Computer Science and Engineering']
+            'aliases' => [
+                'Computer Science and Engineering',
+                'Computer Science & Engineering',
+                'Computer Technology',
+                'Computer Technology '
+            ]
+        ],
+        'CT' => [
+            'name' => 'Computer Science and Engineering',
+            'aliases' => [
+                'Computer Science and Engineering',
+                'Computer Science & Engineering',
+                'Computer Technology',
+                'Computer Technology '
+            ]
         ],
         'CIVIL' => [
             'name' => 'Civil Engineering',
-            'aliases' => ['Civil Engineering']
+            'aliases' => [
+                'Civil Engineering',
+                'Civil Engineering ',
+                'Construction Technology',
+                'Construction Technology '
+            ]
+        ],
+        'CONST' => [
+            'name' => 'Civil Engineering',
+            'aliases' => [
+                'Civil Engineering',
+                'Civil Engineering ',
+                'Construction Technology',
+                'Construction Technology '
+            ]
         ],
         'MECH' => [
             'name' => 'Mechanical Engineering',
-            'aliases' => ['Mechanical Engineering', 'Mechanical and Automation Engineering']
+            'aliases' => [
+                'Mechanical Engineering',
+                'Mechanical Engineering ',
+                'Mechanical and Automation Engineering',
+                'Mechanical & Automation Engineering',
+                'Environmental Engineering',
+                'Environmental Engineering ',
+                'Industrial Electronics Engineering',
+                'Industrial Electronics Engineering ',
+                'Industrial Engineering',
+                'Production Engineering',
+                'Production Engineering '
+            ]
         ],
-        'ENTC' => [
-            'name' => 'Electronics and Telecommunication',
-            'aliases' => ['Electronics and Telecommunication', 'Electronics and Telecommunication Engineering']
+        'ENV' => [
+            'name' => 'Mechanical Engineering',
+            'aliases' => [
+                'Mechanical Engineering',
+                'Mechanical Engineering ',
+                'Mechanical and Automation Engineering',
+                'Mechanical & Automation Engineering',
+                'Environmental Engineering',
+                'Environmental Engineering ',
+                'Industrial Electronics Engineering',
+                'Industrial Electronics Engineering ',
+                'Industrial Engineering',
+                'Production Engineering',
+                'Production Engineering '
+            ]
+        ],
+        'IND' => [
+            'name' => 'Mechanical Engineering',
+            'aliases' => [
+                'Mechanical Engineering',
+                'Mechanical Engineering ',
+                'Mechanical and Automation Engineering',
+                'Mechanical & Automation Engineering',
+                'Environmental Engineering',
+                'Environmental Engineering ',
+                'Industrial Electronics Engineering',
+                'Industrial Electronics Engineering ',
+                'Industrial Engineering',
+                'Production Engineering',
+                'Production Engineering '
+            ]
+        ],
+        'PROD' => [
+            'name' => 'Mechanical Engineering',
+            'aliases' => [
+                'Mechanical Engineering',
+                'Mechanical Engineering ',
+                'Mechanical and Automation Engineering',
+                'Mechanical & Automation Engineering',
+                'Environmental Engineering',
+                'Environmental Engineering ',
+                'Industrial Electronics Engineering',
+                'Industrial Electronics Engineering ',
+                'Industrial Engineering',
+                'Production Engineering',
+                'Production Engineering '
+            ]
         ],
         'ECM' => [
             'name' => 'Electronics & Computer',
-            'aliases' => ['Electronics & Computer', 'Electronics & Computer ', 'Electronics and Computer Engineering']
+            'aliases' => [
+                'Electronics & Computer',
+                'Electronics & Computer ',
+                'Electronics and Computer Engineering',
+                'Electronics & Computer Engineering',
+                'Electronics and Computer Science',
+                'Electronics & Computer Science',
+                'ECS',
+                'Electronics Engineering',
+                'Electronics Engineering '
+            ]
         ],
         'ECS' => [
             'name' => 'Electronics & Computer',
-            'aliases' => ['Electronics & Computer', 'Electronics & Computer ', 'Electronics and Computer Engineering']
+            'aliases' => [
+                'Electronics & Computer',
+                'Electronics & Computer ',
+                'Electronics and Computer Engineering',
+                'Electronics & Computer Engineering',
+                'Electronics and Computer Science',
+                'Electronics & Computer Science',
+                'ECS',
+                'Electronics Engineering',
+                'Electronics Engineering '
+            ]
+        ],
+        'ELEC' => [
+            'name' => 'Electronics & Computer',
+            'aliases' => [
+                'Electronics & Computer',
+                'Electronics & Computer ',
+                'Electronics and Computer Engineering',
+                'Electronics & Computer Engineering',
+                'Electronics and Computer Science',
+                'Electronics & Computer Science',
+                'ECS',
+                'Electronics Engineering',
+                'Electronics Engineering '
+            ]
+        ],
+        'ENTC' => [
+            'name' => 'Electronics and Telecommunication',
+            'aliases' => [
+                'Electronics and Telecommunication',
+                'Electronics and Telecommunication Engineering',
+                'Electronics & Telecommunication',
+                'Electronics & Telecommunication Engineering'
+            ]
         ],
         'IT' => [
             'name' => 'Information Technology',
-            'aliases' => ['Information Technology']
+            'aliases' => [
+                'Information Technology',
+                'Information Technology '
+            ]
         ],
         'AIML' => [
             'name' => 'Artificial Intelligence and Machine Learning',
-            'aliases' => ['Artificial Intelligence and Machine Learning']
-        ],
-        'ELEC' => [
-            'name' => 'Electronics Engineering',
-            'aliases' => ['Electronics Engineering']
-        ],
-        'ENV' => [
-            'name' => 'Environmental Engineering',
-            'aliases' => ['Environmental Engineering']
-        ],
-        'IND' => [
-            'name' => 'Industrial Electronics Engineering',
-            'aliases' => ['Industrial Electronics Engineering', 'Industrial Electronics Engineering ']
-        ],
-        'PROD' => [
-            'name' => 'Production Engineering',
-            'aliases' => ['Production Engineering']
-        ],
-        'CT' => [
-            'name' => 'Computer Technology',
-            'aliases' => ['Computer Technology ', 'Computer Technology']
-        ],
-        'CONST' => [
-            'name' => 'Construction Technology',
-            'aliases' => ['Construction Technology']
+            'aliases' => [
+                'Artificial Intelligence and Machine Learning',
+                'Artificial Intelligence & Machine Learning',
+                'AI & ML'
+            ]
         ]
     ];
 
